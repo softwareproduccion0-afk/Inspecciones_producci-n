@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inspecciones Integrales - Áreas de Poscosecha | Falcon Farms</title>
+  <title>Inspecciones Integrales - Áreas de Producción | Falcon Farms</title>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <style>
@@ -17,7 +17,7 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background: var(--gris-fondo); color: var(--texto); padding: 15px; }
     .container {
-      max-width: 1460px; margin: auto; background: #fff;
+      max-width: 1620px; margin: auto; background: #fff;
       border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);
       padding: 20px; border-top: 6px solid var(--verde);
     }
@@ -48,11 +48,15 @@
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.96rem;
     }
     .table-wrap { overflow-x: auto; border: 1px solid var(--gris-borde); border-top: none; }
-    table { width: 100%; border-collapse: collapse; min-width: 1260px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1580px; }
     th, td { border: 1px solid var(--gris-borde); padding: 7px; font-size: 0.84rem; vertical-align: middle; }
     th { background: #e2e8f0; text-align: center; font-weight: 700; }
+    th input.bloque-input {
+      width: 100%; margin-top: 4px; padding: 4px 6px; border: 1px solid #64748b;
+      border-radius: 4px; font-size: 0.78rem; font-weight: 700; text-align: center; background: #fff; color: #0f172a;
+    }
     td.num { text-align: center; font-weight: bold; width: 42px; }
-    td.aspecto { font-weight: 600; background: #f8fafc; width: 155px; }
+    td.aspecto { font-weight: 600; background: #f8fafc; width: 165px; }
     select.eval {
       width: 100%; padding: 5px; border-radius: 5px; border: 1px solid #94a3b8;
       font-weight: 600; cursor: pointer; font-size: 0.8rem;
@@ -128,7 +132,7 @@
   <div class="header">
     <div>
       <h1>FALCON FARMS DE COLOMBIA SA - FINCA TORREMOLINOS</h1>
-      <p>INSPECCIONES INTEGRALES PARA ÁREAS DE POSCOSECHA</p>
+      <p>INSPECCIONES INTEGRALES ÁREAS DE PRODUCCIÓN</p>
     </div>
     <div class="badge">Versión 1 (feb-26)</div>
   </div>
@@ -166,20 +170,27 @@
 </div>
 
 <script>
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIH-1OQiRVqzTS_t6cBN6zoKpA0Dlm9ius1QNMyymYqObDYXlrG76eZ4TPoBIwMXTy/exec";
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywMGBeQJxFbsZ46F8O_alN0CulYQnq9YlvVpzCiwlb1Mscb8-DoxiGhVnRFrJJkxbcNQ/exec";
   const FOTOS_ITEMS = {};
+  const NOMBRES_BLOQUES = ["", "", "", ""];
   let guardandoDatos = false;
   let inicioY = 0;
   let inicioTiempo = 0;
   let ultimaAlertaGesto = 0;
 
   const ZONAS = [
-    { key: "prod", label: "Producto", prefix: "prod" },
-    { key: "rec", label: "Cuarto frío recepción", prefix: "rec" },
-    { key: "desp", label: "Cuarto frío despacho", prefix: "desp" },
-    { key: "cart", label: "Armado cartón", prefix: "cart" },
-    { key: "hidr", label: "Soluciones hidratación", prefix: "hidr" },
-    { key: "ofic", label: "Oficina", prefix: "ofic" }
+    { key: "b1", label: "Bloque 1", prefix: "b1", editable: true, colIdx: 0 },
+    { key: "b2", label: "Bloque 2", prefix: "b2", editable: true, colIdx: 1 },
+    { key: "b3", label: "Bloque 3", prefix: "b3", editable: true, colIdx: 2 },
+    { key: "b4", label: "Bloque 4", prefix: "b4", editable: true, colIdx: 3 },
+    { key: "mirfe", label: "Torre de Aireacion MIRFE", prefix: "mirfe", editable: false, colIdx: 4 },
+    { key: "mtto", label: "Torre de Aireacion MTTO", prefix: "mtto", editable: false, colIdx: 5 },
+    { key: "res_alm", label: "Reservorio Almacenamiento", prefix: "res_alm", editable: false, colIdx: 6 },
+    { key: "res_ope", label: "Reservorio Operaciones", prefix: "res_ope", editable: false, colIdx: 7 },
+    { key: "res_dar", label: "Reservorio Darsena", prefix: "res_dar", editable: false, colIdx: 8 },
+    { key: "res_b22", label: "Reservorio bloque 22", prefix: "res_b22", editable: false, colIdx: 9 },
+    { key: "pis_mipe", label: "Piscina MIPE", prefix: "pis_mipe", editable: false, colIdx: 10 },
+    { key: "pis_pos", label: "Piscina poscosecha", prefix: "pis_pos", editable: false, colIdx: 11 }
   ];
 
   const ESTRUCTURA = [
@@ -188,25 +199,29 @@
       titulo: "INSTALACIONES",
       frecuencia: "Frecuencia recomendada Cada 4 meses",
       items: [
-        { aspecto: "Infraestructura", num: 1, texto: "Encerramiento seguro que evite intrusión" },
-        { aspecto: "Infraestructura", num: 2, texto: "Paredes y piso en buen estado y limpios" },
-        { aspecto: "Infraestructura", num: 3, texto: "Techo sin presencia de goteras" },
-        { aspecto: "Infraestructura", num: 4, texto: "Escalera con barandas seguras y peldaños antideslizantes y en buen estado" },
-        { aspecto: "Infraestructura", num: 5, texto: "Puertas con candado de seguridad" },
-        { aspecto: "Ventilación", num: 6, texto: "Natural suficiente: ventanas o rejillas en buen estado" },
-        { aspecto: "Ventilación", num: 7, texto: "Ventanas con sistema para asegurarlas" },
-        { aspecto: "Eléctricas", num: 8, texto: "Cajas y enchufes asegurados y sin riesgo eléctrico" },
-        { aspecto: "Eléctricas", num: 9, texto: "Cajas con señalización informativa de acuerdo al riesgo" },
-        { aspecto: "Eléctricas", num: 10, texto: "Cableados, enchufes y conexiones sin peladuras, sin corrosión y entubado (Aplica para extensiones eléctricas)" },
-        { aspecto: "Iluminación", num: 11, texto: "Artificial Suficiente, bombillas en buen estado (Si aplica)" },
-        { aspecto: "Iluminación", num: 12, texto: "Natural suficiente (Si aplica)" },
-        { aspecto: "Señalización", num: 13, texto: "Prohibitiva: Comer, fumar, Acceso Restringido" },
-        { aspecto: "Señalización", num: 14, texto: "Informativa de acuerdo a los riesgos, incluyendo obligatoriedad de uso de EPPs" },
-        { aspecto: "Señalización", num: 15, texto: "De emergencia (Ruta de evacuación, extintores y salida de emergencias)" },
-        { aspecto: "Señalización", num: 16, texto: "Demarcación de piso" },
-        { aspecto: "CCTV y/o Alarma con Sensores de movimiento", num: 17, texto: "En funcionamiento y monitoreado" },
-        { aspecto: "CCTV y/o Alarma con Sensores de movimiento", num: 18, texto: "Control de activación de alarma según programación" },
-        { aspecto: "CCTV y/o Alarma con Sensores de movimiento", num: 19, texto: "Sin obstáculos que impidan su correcto funcionamiento" }
+        { aspecto: "Infraestructura", num: 1, texto: "Encerramiento seguro y en buen estado" },
+        { aspecto: "Infraestructura", num: 2, texto: "Buen estado de la línea de vida para mantenimiento del reservorio" },
+        { aspecto: "Infraestructura", num: 3, texto: "Techo o tiras plásticas en buen estado y sin presencia de goteras o bolsas" },
+        { aspecto: "Infraestructura", num: 4, texto: "Tutoraje en buen estado sin presencia de riesgo locativo para el personal" },
+        { aspecto: "Infraestructura", num: 5, texto: "Caminos centrales nivelados y sin encharcamientos" },
+        { aspecto: "Infraestructura", num: 6, texto: "Caminos entre camas nivelados y sin encharcamientos" },
+        { aspecto: "Eléctricas", num: 7, texto: "Cajas con tapa y enchufes asegurados y sin riesgo eléctrico" },
+        { aspecto: "Eléctricas", num: 8, texto: "Cajas con señalización informativa de riesgo eléctrico" },
+        { aspecto: "Eléctricas", num: 9, texto: "Cableados, enchufes y conexiones sin peladuras, sin corrosión y entubado (Aplica para extensiones eléctricas)" },
+        { aspecto: "Eléctricas", num: 10, texto: "Tableros de contactores con caja, reja, palanca de seguridad que evite su hurto" },
+        { aspecto: "Eléctricas", num: 11, texto: "Distancia segura de sublimadores al plástico del invernadero" },
+        { aspecto: "Eléctricas", num: 12, texto: "Líneas de media tensión a más de 7 metros del bloque" },
+        { aspecto: "Ventilación", num: 13, texto: "Natural suficiente" },
+        { aspecto: "Ventilación", num: 14, texto: "Ventanas en buen estado y limpias" },
+        { aspecto: "Ventilación", num: 15, texto: "Buen Estado de malacates y cortinas" },
+        { aspecto: "Iluminación", num: 16, texto: "Iluminación Artificial Suficiente, bombillas en buen estado" },
+        { aspecto: "Iluminación", num: 17, texto: "Natural suficiente" },
+        { aspecto: "Señalización", num: 18, texto: "Prohibitiva: Comer, fumar, Acceso Restringido, IRES" },
+        { aspecto: "Señalización", num: 19, texto: "Informativa de acuerdo a los riesgos, incluyendo obligatoriedad de uso de EPPs" },
+        { aspecto: "Señalización", num: 20, texto: "De emergencia (Ruta de evacuación, extintores, camilla, pto de encuentro, salida de emergencia)" },
+        { aspecto: "Señalización", num: 21, texto: "Aislamiento del áreas asperjadas. (IRES)" },
+        { aspecto: "Puentes de acceso a los bloques", num: 22, texto: "Barandas en buen estado" },
+        { aspecto: "Puentes de acceso a los bloques", num: 23, texto: "Plataforma y travesaños con madera en buen estado" }
       ]
     },
     {
@@ -214,55 +229,73 @@
       titulo: "PROCESO",
       frecuencia: "Frecuencia recomendada cada 2 meses",
       items: [
-        { aspecto: "Almacenamiento de insumos o producto", num: 1, texto: "Almacenamiento ordenado de insumos o sustancias químicas" },
+        { aspecto: "Almacenamiento de insumos o producto", num: 1, texto: "Almacenamiento ordenado y compatible según insumo o sustancias químicas" },
         { aspecto: "Almacenamiento de insumos o producto", num: 2, texto: "Almacenamiento ordenado de flor en proceso" },
-        { aspecto: "Almacenamiento de insumos o producto", num: 3, texto: "Cartón almacenado de manera que no se ensucie o dañe" },
-        { aspecto: "Almacenamiento de insumos o producto", num: 4, texto: "Corredores de circulación libres de obstáculos" },
-        { aspecto: "Maquinaria", num: 5, texto: "Las máquinas (Desespinadoras, grapadoras, zunchadores, amarradoras) cuentan con resguardos en sus puntos de peligro y se encuentran ancladas a la pared o piso" },
-        { aspecto: "Maquinaria", num: 6, texto: "Las bandas transportadoras cuentan con resguardos en los finales de la misma" },
-        { aspecto: "Maquinaria", num: 7, texto: "La guillotina de final de banda cuenta con guía en la mesa movible, la guarda permite el cubrimiento del disco y el sistema de recolección del material vegetal permite que las manos no se acerquen a los puntos de peligro de la misma" },
-        { aspecto: "Maquinaria", num: 8, texto: "Las guillotinas de final de banda cuentan con botón de parada de emergencia funcionando" },
-        { aspecto: "Maquinaria", num: 9, texto: "Los botones de encendido y apagado de las máquinas se encuentran completos, anclados al equipo y señalizados" },
-        { aspecto: "Información de seguridad", num: 10, texto: "Hojas de seguridad disponibles" },
-        { aspecto: "Información de seguridad", num: 11, texto: "Registro de visitantes a zona de empaque y cuarto de despacho" },
-        { aspecto: "Información de seguridad", num: 12, texto: "Normas de seguridad publicadas y aplicadas" },
-        { aspecto: "Información de seguridad", num: 13, texto: "PC con contraseña y controlada la sesión de usuario" },
-        { aspecto: "Atención de Emergencias", num: 14, texto: "Extintor ubicado según mapa del plan de emergencias, acorde al riesgo, señalizado, presurizado y vigente." },
-        { aspecto: "Atención de Emergencias", num: 15, texto: "Camilla ubicada según mapa del plan de emergencias" },
-        { aspecto: "Atención de Emergencias", num: 16, texto: "Botiquín cerca al área" },
-        { aspecto: "Programa control de roedores", num: 17, texto: "Trampas para roedores ubicadas según programa y con Sebos" },
-        { aspecto: "Programa control de roedores", num: 18, texto: "Trampas para roedores con señalización de riesgo químico" },
-        { aspecto: "Control de accesos", num: 19, texto: "Solo ingreso de personal autorizado con registro en planilla de control de acceso" },
-        { aspecto: "Control de accesos", num: 20, texto: "Puertas, ventanas, candados y llaves controlados" },
-        { aspecto: "Seguridad del despacho", num: 21, texto: "Correcto registro de la trazabilidad del despacho: Registros legibles, fotos, CCTV" },
-        { aspecto: "Seguridad del despacho", num: 22, texto: "Proceso de despacho ejecutado únicamente por cargos críticos" },
-        { aspecto: "Seguridad del despacho", num: 23, texto: "Cargos críticos identificados" },
-        { aspecto: "Manejo de residuos", num: 24, texto: "Área Limpia (Se aceptan residuos de la operación)" },
-        { aspecto: "Manejo de residuos", num: 25, texto: "Separación de residuos peligrosos, reciclables y no aprovechables" }
+        { aspecto: "Almacenamiento de insumos o producto", num: 3, texto: "Tabacos almacenados de manera que no se ensucien o dañen" },
+        { aspecto: "Almacenamiento de insumos o producto", num: 4, texto: "Carro de transporte a la poscosecha en buenas condiciones" },
+        { aspecto: "Orden, aseo y manejo de residuos", num: 5, texto: "Área Limpia (Se aceptan residuos de la operación)" },
+        { aspecto: "Orden, aseo y manejo de residuos", num: 6, texto: "Correcto almacenamiento de herramientas y máquinas" },
+        { aspecto: "Orden, aseo y manejo de residuos", num: 7, texto: "Separación de residuos peligrosos, reciclables y no aprovechables" },
+        { aspecto: "Información de seguridad", num: 8, texto: "Normas de seguridad publicadas y aplicadas" },
+        { aspecto: "Atención de Emergencias", num: 9, texto: "Extintor ubicado según mapa del plan de emergencias, acorde al riesgo, señalizado, presurizado y vigente." },
+        { aspecto: "Atención de Emergencias", num: 10, texto: "Camilla ubicada según mapa del plan de emergencias" },
+        { aspecto: "Atención de Emergencias", num: 12, texto: "Kit emergencia en reservorio completo chaleco, flotadores, cuerda plástica amarilla de mínimo 25mts." },
+        { aspecto: "Atención de Emergencias", num: 13, texto: "Botiquín cerca al área y dotado" },
+        { aspecto: "Control de roedores", num: 14, texto: "Trampas para roedores ubicadas según programa y con Cebos" },
+        { aspecto: "Control de roedores", num: 15, texto: "Con señalización de riesgo químico" }
       ]
     },
     {
       id: "personas",
       titulo: "PERSONAS",
-      frecuencia: "Frecuencia recomendada cada dos meses",
+      frecuencia: "Frecuencia recomendada cada 2 meses",
       items: [
-        { aspecto: "EPP", num: 1, texto: "Acordes al riesgo y completos" },
-        { aspecto: "EPP", num: 2, texto: "Correcto uso de EPP" },
-        { aspecto: "EPP", num: 3, texto: "Almacenamiento de EPP que evite su deterioro o contaminación" },
-        { aspecto: "Otros", num: 4, texto: "Uso de carné de la empresa" },
-        { aspecto: "Otros", num: 5, texto: "Conocimiento de normas de seguridad y procedimientos de emergencia" },
-        { aspecto: "Otros", num: 6, texto: "Sin presencia de alimentos en canecas" }
+        { aspecto: "EPPs", num: 1, texto: "Uso de EPP de acuerdo al riesgo" },
+        { aspecto: "EPPs", num: 2, texto: "Almacenamiento de EPP que evite su deterioro o contaminación" },
+        { aspecto: "EPPs", num: 3, texto: "Porte de carné de la empresa" },
+        { aspecto: "Otros Requisitos", num: 4, texto: "Conocimiento de Hojas y normas de seguridad y procedimientos de emergencia" },
+        { aspecto: "Otros Requisitos", num: 5, texto: "No presencia de alimentos en zona de trabajo" },
+        { aspecto: "Otros Requisitos", num: 6, texto: "Canecas sin presencia de residuos de comida" }
       ]
     }
   ];
 
   document.getElementById("fechaInspeccion").valueAsDate = new Date();
 
+  function getEtiquetaZona(z) {
+    if (z.editable) {
+      const val = (NOMBRES_BLOQUES[z.colIdx] || "").trim();
+      return val ? `Bloque ${val}` : z.label;
+    }
+    return z.label;
+  }
+
+  function actualizarNombreBloque(colIdx, valor) {
+    NOMBRES_BLOQUES[colIdx] = valor;
+    document.querySelectorAll(`input.bloque-input[data-col-idx="${colIdx}"]`).forEach((inp) => {
+      if (inp.value !== valor) inp.value = valor;
+    });
+  }
+
   function renderFormulario() {
     const contenedor = document.getElementById("formularioBloques");
     let html = "";
 
     ESTRUCTURA.forEach((bloque) => {
+      const headersZona = ZONAS.map((z) => {
+        if (z.editable) {
+          const valActual = NOMBRES_BLOQUES[z.colIdx] || "";
+          return `
+            <th style="width:115px;">
+              Bloque:
+              <input type="text" class="bloque-input" data-col-idx="${z.colIdx}" value="${valActual}"
+                placeholder="Ej: B-12" oninput="actualizarNombreBloque(${z.colIdx}, this.value)">
+            </th>
+          `;
+        }
+        return `<th style="width:125px;">${z.label}</th>`;
+      }).join("");
+
       html += `
         <div class="section-title">
           <span>${bloque.titulo}</span>
@@ -275,12 +308,7 @@
                 <th>Aspecto</th>
                 <th>N°</th>
                 <th>Ítem de control</th>
-                <th style="width:105px;">Producto</th>
-                <th style="width:110px;">Cuarto frío recepción</th>
-                <th style="width:110px;">Cuarto frío despacho</th>
-                <th style="width:105px;">Armado cartón</th>
-                <th style="width:115px;">Soluciones hidratación</th>
-                <th style="width:100px;">Oficina</th>
+                ${headersZona}
                 <th style="width:240px;">Observaciones y Evidencia</th>
               </tr>
             </thead>
@@ -295,7 +323,7 @@
             <td>
               <select class="eval" id="${z.prefix}_${key}" data-bloque="${bloque.id}" data-zona="${z.key}" data-val="VACIO"
                 onchange="actualizarCalculos(this)">
-                <option value="VACIO" selected>— Sel. —</option>
+                <option value="VACIO" selected>Seleccionar</option>
                 <option value="CUMPLE">✓ Cumple</option>
                 <option value="NO_CUMPLE">✗ No cumple</option>
                 <option value="NA">N/A</option>
@@ -354,6 +382,11 @@
     calcularTotales();
   }
 
+  function obtenerValorZona(prefix, bloqueId, idx) {
+    const el = document.getElementById(`${prefix}_${bloqueId}_${idx}`);
+    return el ? (el.value || "VACIO") : "VACIO";
+  }
+
   function procesarFoto(event, key) {
     const file = event.target.files[0];
     if (!file) return;
@@ -405,7 +438,7 @@
       ZONAS.forEach((z) => {
         let aplican = 0, cumple = 0;
         bloque.items.forEach((_, idx) => {
-          const val = document.getElementById(`${z.prefix}_${bloque.id}_${idx}`).value;
+          const val = obtenerValorZona(z.prefix, bloque.id, idx);
           if (val === "CUMPLE" || val === "NO_CUMPLE") {
             aplican++;
             if (val === "CUMPLE") cumple++;
@@ -434,9 +467,9 @@
         const zonasNoCumple = [];
 
         ZONAS.forEach((z) => {
-          const v = document.getElementById(`${z.prefix}_${key}`).value;
+          const v = obtenerValorZona(z.prefix, bloque.id, idx);
           vals[z.key] = v === "VACIO" ? "" : v;
-          if (v === "NO_CUMPLE") zonasNoCumple.push(z.label);
+          if (v === "NO_CUMPLE") zonasNoCumple.push(getEtiquetaZona(z));
         });
 
         const obs = document.getElementById(`obs_${key}`).value.trim();
@@ -444,7 +477,10 @@
 
         items.push({
           key, bloque: bloque.titulo, aspecto: item.aspecto, num: item.num, texto: item.texto,
-          prod: vals.prod, rec: vals.rec, desp: vals.desp, cart: vals.cart, hidr: vals.hidr, ofic: vals.ofic,
+          b1: vals.b1, b2: vals.b2, b3: vals.b3, b4: vals.b4,
+          mirfe: vals.mirfe, mtto: vals.mtto,
+          res_alm: vals.res_alm, res_ope: vals.res_ope, res_dar: vals.res_dar, res_b22: vals.res_b22,
+          pis_mipe: vals.pis_mipe, pis_pos: vals.pis_pos,
           observacion: obs, fotoBase64: foto
         });
 
@@ -460,13 +496,13 @@
   function generarDictamen() {
     const d = recopilarDatos();
     const t = d.totales;
-    const fmt = (b) => `Prod: ${b.prod.porcentaje}% | Rec: ${b.rec.porcentaje}% | Desp: ${b.desp.porcentaje}% | Cart: ${b.cart.porcentaje}% | Hidr: ${b.hidr.porcentaje}% | Ofic: ${b.ofic.porcentaje}%`;
+    const fmt = (b) => ZONAS.map((z) => `${getEtiquetaZona(z)}: ${b[z.key].porcentaje}%`).join(" | ");
 
-    let texto = `DICTAMEN DE INSPECCIÓN INTEGRAL - ÁREAS DE POSCOSECHA (${d.fecha || "Sin fecha"})\n`;
+    let texto = `DICTAMEN DE INSPECCIÓN INTEGRAL - ÁREAS DE PRODUCCIÓN (${d.fecha || "Sin fecha"})\n`;
     texto += `Inspector: ${d.inspector || "No registrado"}\n`;
-    texto += `• Instalaciones: ${fmt(t.instalaciones)}\n`;
-    texto += `• Proceso: ${fmt(t.proceso)}\n`;
-    texto += `• Personas: ${fmt(t.personas)}\n\n`;
+    texto += `• Instalaciones (Cada 4 meses): ${fmt(t.instalaciones)}\n`;
+    texto += `• Proceso (Cada 2 meses): ${fmt(t.proceso)}\n`;
+    texto += `• Personas (Cada 2 meses): ${fmt(t.personas)}\n\n`;
 
     if (d.hallazgos.length === 0) {
       texto += `CONCEPTO: CONFORME. No se evidenciaron desviaciones en los requisitos evaluados.`;
@@ -540,58 +576,64 @@
     const d = recopilarDatos();
     const dictamen = document.getElementById("textoDictamen").value.trim() || generarDictamen();
     const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet("Areas Poscosecha");
+    const ws = wb.addWorksheet("Areas Produccion");
+
+    const ultimaCol = 17;
+    const ultimaLetra = "Q";
 
     ws.columns = [
-      { width: 22 }, { width: 7 }, { width: 46 },
-      { width: 12 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 14 }, { width: 12 },
+      { width: 24 }, { width: 7 }, { width: 46 },
+      { width: 13 }, { width: 13 }, { width: 13 }, { width: 13 },
+      { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 },
+      { width: 15 }, { width: 15 }, { width: 14 }, { width: 14 },
       { width: 26 }, { width: 16 }
     ];
 
-    ws.mergeCells("A1:K1");
-    ws.getCell("A1").value = "FALCON FARMS DE COLOMBIA SA - FINCA TORREMOLINOS | INSPECCIONES INTEGRALES PARA ÁREAS DE POSCOSECHA";
+    ws.mergeCells(`A1:${ultimaLetra}1`);
+    ws.getCell("A1").value = "FALCON FARMS DE COLOMBIA SA - FINCA TORREMOLINOS | INSPECCIONES INTEGRALES ÁREAS DE PRODUCCIÓN";
     ws.getCell("A1").font = { bold: true, size: 10, color: { argb: "FFFFFFFF" } };
     ws.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF2A8B37" } };
     ws.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
 
-    ws.addRow(["FECHA:", d.fecha, "REALIZÓ INSPECCIÓN:", d.inspector, "VERSIÓN:", "1 (feb-26)", "", "", "", "", ""]);
+    ws.addRow(["FECHA:", d.fecha, "REALIZÓ INSPECCIÓN:", d.inspector, "VERSIÓN:", "1 (feb-26)", "", "", "", "", "", "", "", "", "", "", ""]);
 
     const simbolo = (v) => v === "CUMPLE" ? "✓" : (v === "NO_CUMPLE" ? "✗" : (v === "NA" ? "N/A" : ""));
 
     ESTRUCTURA.forEach((bloque) => {
       ws.addRow([]);
       const rSec = ws.addRow([`${bloque.titulo} (${bloque.frecuencia})`]);
-      ws.mergeCells(`A${rSec.number}:K${rSec.number}`);
+      ws.mergeCells(`A${rSec.number}:${ultimaLetra}${rSec.number}`);
       rSec.getCell(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
       rSec.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF2A8B37" } };
 
       const rHead = ws.addRow([
         "Aspecto", "N°", "Ítem de control",
-        "Producto", "Cuarto frío recepción", "Cuarto frío despacho",
-        "Armado cartón", "Soluciones hidratación", "Oficina",
+        ...ZONAS.map((z) => getEtiquetaZona(z)),
         "Observaciones", "Evidencia Foto"
       ]);
       rHead.eachCell(c => { c.font = { bold: true }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } }; });
 
       bloque.items.forEach((item, idx) => {
         const key = `${bloque.id}_${idx}`;
-        const vals = ZONAS.map(z => simbolo(document.getElementById(`${z.prefix}_${key}`).value));
+        const vals = ZONAS.map(z => simbolo(obtenerValorZona(z.prefix, bloque.id, idx)));
         const obs = document.getElementById(`obs_${key}`).value.trim();
         const foto = FOTOS_ITEMS[key];
 
-        const row = ws.addRow([item.aspecto, item.num, item.texto, vals[0], vals[1], vals[2], vals[3], vals[4], vals[5], obs, ""]);
-        [2, 4, 5, 6, 7, 8, 9].forEach(colIdx => { row.getCell(colIdx).alignment = { horizontal: "center", vertical: "middle" }; });
+        const row = ws.addRow([item.aspecto, item.num, item.texto, ...vals, obs, ""]);
+        for (let colIdx = 2; colIdx <= 15; colIdx++) {
+          row.getCell(colIdx).alignment = { horizontal: "center", vertical: "middle" };
+        }
 
         if (foto) {
           row.height = 65;
           const imgId = wb.addImage({ base64: foto, extension: "jpeg" });
-          ws.addImage(imgId, { tl: { col: 10.1, row: row.number - 0.9 }, ext: { width: 80, height: 80 } });
+          ws.addImage(imgId, { tl: { col: ultimaCol - 0.9, row: row.number - 0.9 }, ext: { width: 80, height: 80 } });
         }
       });
 
       const tot = d.totales[bloque.id];
-      const rAp = ws.addRow(["", "", "TOTAL REQUISITOS QUE APLICAN", tot.prod.aplican, tot.rec.aplican, tot.desp.aplican, tot.cart.aplican, tot.hidr.aplican, tot.ofic.aplican, "", ""]);
-      const rPo = ws.addRow(["", "", "% CUMPLIMIENTO", tot.prod.porcentaje + "%", tot.rec.porcentaje + "%", tot.desp.porcentaje + "%", tot.cart.porcentaje + "%", tot.hidr.porcentaje + "%", tot.ofic.porcentaje + "%", "", ""]);
+      const rAp = ws.addRow(["", "", "TOTAL REQUISITOS QUE APLICAN", ...ZONAS.map(z => tot[z.key].aplican), "", ""]);
+      const rPo = ws.addRow(["", "", "% CUMPLIMIENTO", ...ZONAS.map(z => tot[z.key].porcentaje + "%"), "", ""]);
       [rAp, rPo].forEach(r => r.eachCell(c => { c.font = { bold: true }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFECFDF5" } }; }));
     });
 
@@ -599,21 +641,22 @@
     const rDic = ws.addRow(["DICTAMEN FINAL:"]);
     rDic.getCell(1).font = { bold: true };
     const rDicTxt = ws.addRow([dictamen]);
-    ws.mergeCells(`A${rDicTxt.number}:K${rDicTxt.number}`);
+    ws.mergeCells(`A${rDicTxt.number}:${ultimaLetra}${rDicTxt.number}`);
     rDicTxt.getCell(1).alignment = { wrapText: true };
     rDicTxt.height = 95;
 
     const buffer = await wb.xlsx.writeBuffer();
-    saveAs(new Blob([buffer]), `Inspeccion_Poscosecha_${d.fecha || "sin_fecha"}.xlsx`);
+    saveAs(new Blob([buffer]), `Inspeccion_Produccion_${d.fecha || "sin_fecha"}.xlsx`);
   }
 
   function tieneProgreso() {
     const inspector = document.getElementById("realizoInspeccion")?.value.trim();
     const dictamen = document.getElementById("textoDictamen")?.value.trim();
+    const tieneBloques = NOMBRES_BLOQUES.some(b => b.trim() !== "");
     const tieneFotos = Object.keys(FOTOS_ITEMS).length > 0;
     const tieneObs = Array.from(document.querySelectorAll("input.obs")).some(el => el.value.trim() !== "");
     const tieneSelect = Array.from(document.querySelectorAll("select.eval")).some(el => el.value === "CUMPLE" || el.value === "NO_CUMPLE" || el.value === "NA");
-    return Boolean(inspector || dictamen || tieneFotos || tieneObs || tieneSelect);
+    return Boolean(inspector || dictamen || tieneBloques || tieneFotos || tieneObs || tieneSelect);
   }
 
   window.addEventListener("beforeunload", function (e) {
@@ -639,6 +682,7 @@
     if (!confirm("¿Seguro que deseas borrar lo que llevas diligenciado y cancelar esta inspección?")) return;
     document.getElementById("realizoInspeccion").value = "";
     document.getElementById("textoDictamen").value = "";
+    for (let i = 0; i < NOMBRES_BLOQUES.length; i++) NOMBRES_BLOQUES[i] = "";
     Object.keys(FOTOS_ITEMS).forEach(k => delete FOTOS_ITEMS[k]);
     renderFormulario();
     cerrarAlertaGesto();
