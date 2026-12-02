@@ -170,7 +170,7 @@
 </div>
 
 <script>
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywMGBeQJxFbsZ46F8O_alN0CulYQnq9YlvVpzCiwlb1Mscb8-DoxiGhVnRFrJJkxbcNQ/exec";
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-5dHyozwfUVG8G2XqIJx0wBfQQ0VJ9jrBE727wIv4_94qEPZx4x0QtwHb2xC1LjxMuA/exec";
   const FOTOS_ITEMS = {};
   const NOMBRES_BLOQUES = ["", "", "", ""];
   let guardandoDatos = false;
@@ -490,7 +490,15 @@
       });
     });
 
-    return { fecha, inspector, totales, items, hallazgos, noCumpleCount: hallazgos.length };
+    return {
+      fecha,
+      inspector,
+      areasEvaluadas: ZONAS.map((z) => getEtiquetaZona(z)),
+      totales,
+      items,
+      hallazgos,
+      noCumpleCount: hallazgos.length
+    };
   }
 
   function generarDictamen() {
